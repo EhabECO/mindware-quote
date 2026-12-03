@@ -47,7 +47,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="quote_pdf.js?v=3"></script>
+<script src="quote_pdf.js?v=4"></script>
 <script>
 (function(){
 const FALLBACK={name:"Ehab Adel",title:"Director, Cybersecurity & AI Factory",org:"Mindware",phone:"+971554700910",email:"e.adel@mindware.net"};
@@ -65,16 +65,16 @@ function contactCard(c){return `<div class="card who"><p class="k">Your Mindware
 function wireVcf(c){const b=document.getElementById("vcfB");if(b)b.onclick=()=>save(new Blob([vcf(c)],{type:"text/vcard"}),(c.name||"Mindware").replace(/\s+/g,"_")+".vcf")}
 let d=null;
 let why="";
-const qp=new URLSearchParams(location.search).get("p")||"",hs=location.hash.slice(1),raw=qp||hs;
-try{if(raw)d=MWQ.unpack(raw);else why="no proposal data in the link"}catch(e){d=null;why=(e&&e.message||"error").slice(0,60)}
+const sp=new URLSearchParams(location.search),q2=sp.get("q")||"",qp=sp.get("p")||"",hs=location.hash.slice(1),raw=q2||qp||hs;
+try{if(q2)d=MWQ.unpack2(q2);else if(raw)d=MWQ.unpack(raw);else why="no proposal data in the link"}catch(e){d=null;why=(e&&e.message||"error").slice(0,60)}
 if(!d||!d.lines||!d.lines.length){
   app.innerHTML=`<h1>Mindware proposal</h1><div class="card err"><p style="margin:0">This link doesn't contain a complete proposal. Please scan the QR code again, or contact us and we'll send it to you.</p><p class="note" style="margin:8px 0 0">Ref: ${esc(why)} · ${raw.length} chars · ${esc(raw.slice(0,6))}…${esc(raw.slice(-6))} · ${location.href.length}</p></div>${contactCard(FALLBACK)}`;
   wireVcf(FALLBACK);return}
-const c=Object.assign({},FALLBACK,Object.fromEntries(Object.entries(d.cfg||{}).filter(([k,v])=>v)));
+const c=Object.assign({},FALLBACK,Object.fromEntries(Object.entries(d.cfg||{}).filter(([k,v])=>v)));d.cfg=c;
 const dt=d.date?new Date(d.date+"T12:00:00"):new Date(),until=new Date(dt.getTime()+10*864e5),total=MWQ.total(d);
 const rows=d.lines.map(l=>{const t=Math.round(Math.round(l.price*100)/100*l.qty*100)/100;return `<tr><td>${esc(MWQ.shortItem(l.item))}${l.kind==="annual"?' <span class="note">/yr</span>':""}</td><td class="n">${esc(Number(l.qty).toLocaleString("en-US"))}</td><td class="n">${esc(MWQ.pUSD(t).replace("USD ","$"))}</td></tr>`}).join("");
 app.innerHTML=`<h1>Your budgetary proposal</h1>
-<p class="sub">${d.company?`Prepared for <b>${esc(d.name)}</b>, ${esc(d.company)}<br>`:""}Quote ${esc(d.ref)} · ${esc(MWQ.fmtD(dt))} · valid until ${esc(MWQ.fmtD(until))}</p>
+<p class="sub">${d.company||d.name?`Prepared for ${d.name?`<b>${esc(d.name)}</b>`:""}${d.name&&d.company?", ":""}${d.company?(d.name?esc(d.company):`<b>${esc(d.company)}</b>`):""}<br>`:""}Quote ${esc(d.ref)} · ${esc(MWQ.fmtD(dt))} · valid until ${esc(MWQ.fmtD(until))}</p>
 <div class="card"><button class="big" id="pdfB" type="button">Download PDF proposal</button><p class="msg" id="msg"></p></div>
 <div class="card"><div class="stats"><div><span>Platform</span><b>${esc(d.platform)}</b></div><div><span>GPUs</span><b>${esc(d.gpus)}</b></div>
 <div class="tot"><span>Total, excluding VAT</span><b>${esc(MWQ.pUSD(total))}</b></div></div>

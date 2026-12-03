@@ -78,6 +78,43 @@ function clean(t){t=String(t||"");try{t=decodeURIComponent(t)}catch(e){}return t
 function unpack(t){const a=JSON.parse(fflate.strFromU8(fflate.inflateSync(unb64u(clean(t)))));if(!Array.isArray(a)||a[0]!==1)throw new Error("unknown format");
   const d={};KEYS.forEach((k,i)=>d[k]=a[i+1]);d.gpus=+d.gpus||0;const L=a[KEYS.length+1]||[],c=a[KEYS.length+2]||[];
   d.lines=L.map(x=>({item:String(x[0]),qty:+x[1]||0,price:+x[2]||0,kind:x[3]?"annual":"once"}));d.cfg={};CK.forEach((k,i)=>d.cfg[k]=String(c[i]||""));return d}
-function link(base,d){return base.replace(/[?#].*$/,"")+"?p="+pack(d)}
-window.MWQ={pdf,link,pack,unpack,total,shortItem,productOf,pUSD,fmtD};
+
+/* v2 compact link: catalogue codes instead of text, so the whole URL stays under ~195 characters
+   (phones cut contact-card links at 200). APPEND ONLY: never reorder or edit existing entries. */
+const CAT=[["Server, 8x RTX PRO 6000 Blackwell Server Edition",150000],["NVIDIA GB300 NVL72 rack (72 Blackwell Ultra GPUs, liquid-cooled)",4000000],["Server, NVIDIA HGX B300 8-GPU",700000],
+["High-performance AI storage, DDN-class all-flash (usable TB)",400],["Capacity storage tier for datasets and checkpoints (usable TB)",160],["400G Spectrum-X Ethernet switches",30000],
+["800G compute fabric switches (Quantum-X800 InfiniBand or Spectrum-X Ethernet)",60000],["Fabric optics and cables (per GPU)",1500],["Management and front-end switches",15000],
+["NVIDIA AI Enterprise subscription (per GPU per year)",4500,1],["NVIDIA DGX Spark developer workstations",4000],["Network validation and acceptance testing (Keysight)",35000],
+["Facility readiness assessment: power and liquid cooling",40000],["Secure Agent Assessment: tool permissions, egress, audit evidence",25000],
+["Agent runtime guardrails and policy (NVIDIA OpenShell, NeMo Guardrails)",45000],["Human-approval and audit-evidence workflow for agents",30000],
+["AI telemetry integration into existing SIEM (e.g. Splunk)",80000],["SIEM integration of AI telemetry (e.g. Splunk)",80000],["Network detection and response for the AI fabric (e.g. Vectra)",60000],
+["Managed SOC onboarding and monitoring (per year)",120000,1],["Cyber recovery for models, vector stores and data (e.g. Rubrik), per protected TB",300],
+["Privileged access and MFA for agents and administrators (e.g. RSA)",30000],["Design, deployment and integration (8% of infrastructure)",null],
+["In-country colocation, power and space (per year)",2400,1],["Co-managed operations (10% of capex per year)",null,1],["Fully managed operations (15% of capex per year)",null,1],
+["Reserved GPU capacity, RTX PRO-class (100% of 8,760 h)",15768,1],["Reserved GPU capacity, RTX PRO-class (60% of 8,760 h)",9460.8,1],
+["Reserved GPU capacity, Blackwell Ultra-class (100% of 8,760 h)",39420,1],["Reserved GPU capacity, Blackwell Ultra-class (60% of 8,760 h)",23652,1],
+["Managed AI storage (usable TB, per year)",180,1],["GPU as a Service onboarding and integration",30000]];
+const PLAT=["NVIDIA RTX PRO 6000 Blackwell servers","NVIDIA GB300 NVL72","NVIDIA HGX B300"],RAW=500,D0=Date.UTC(2026,0,1);
+function W(){const b=[];return{b,u(n){n=Math.max(0,Math.round(n));while(n>127){b.push(n%128|128);n=Math.floor(n/128)}b.push(n)},s(t){const u=fflate.strToU8(String(t||""));this.u(u.length);for(const x of u)b.push(x)}}}
+function Rd(u8){let i=0;return{u(){let n=0,m=1,x;do{if(i>=u8.length)throw new Error("short data");x=u8[i++];n+=(x&127)*m;m*=128}while(x&128);return n},s(){const n=this.u();if(i+n>u8.length)throw new Error("short data");const t=fflate.strFromU8(u8.subarray(i,i+n));i+=n;return t}}}
+function pack2(d,nameMax=20,coMax=28){const w=W();w.u(2);w.u(Math.round((Date.parse(d.date+"T00:00:00Z")-D0)/864e5));
+  const m=/([0-9A-Z]{1,6})$/.exec(String(d.ref).toUpperCase());w.u(m?parseInt(m[1],36):0);
+  w.s(String(d.name||"").slice(0,nameMax));w.s(String(d.company||"").slice(0,coMax));w.u(d.gpus);
+  const pi=PLAT.indexOf(d.platform);w.u(pi<0?RAW:pi);if(pi<0)w.s(d.platform);
+  w.u(d.lines.length);for(const l of d.lines){let k=CAT.findIndex(c=>c[0]===l.item);const raw=k<0;if(raw)k=RAW;
+    const def=raw?null:CAT[k][1],hasP=def==null||Math.abs(def-l.price)>.005,frac=Math.abs(l.qty-Math.round(l.qty))>1e-9;
+    w.u(k*4+(hasP?2:0)+(frac?1:0));if(raw){w.s(l.item);w.u(l.kind==="annual"?1:0)}
+    w.u(frac?l.qty*100:l.qty);if(hasP)w.u(l.price*100)}
+  return b64u(new Uint8Array(w.b))}
+function unpack2(t){const r=Rd(unb64u(clean(t)));if(r.u()!==2)throw new Error("unknown format");const d={};
+  d.date=new Date(D0+r.u()*864e5).toISOString().slice(0,10);d.ref="MW-GTX26-"+r.u().toString(36).toUpperCase().padStart(5,"0");
+  d.name=r.s();d.company=r.s();d.role="";d.email="";d.phone="";d.gpus=r.u();const pi=r.u();d.platform=pi===RAW?r.s():(PLAT[pi]||"");
+  const n=r.u();d.lines=[];for(let j=0;j<n;j++){const h=r.u(),k=h>>2,hasP=h&2,frac=h&1;let item,kind;
+    if(k===RAW){item=r.s();kind=r.u()?"annual":"capex"}else{const c=CAT[k];if(!c)throw new Error("unknown item");item=c[0];kind=c[2]?"annual":"capex"}
+    const q=r.u(),qty=frac?q/100:q,price=hasP?r.u()/100:CAT[k][1];d.lines.push({item,qty,price,kind})}
+  d.cfg={};return d}
+function link2(base,d,max=195){base=base.replace(/[?#].*$/,"")+"?q=";let u=base+pack2(d);if(u.length<=max)return u;
+  u=base+pack2(d,0);if(u.length<=max)return u;for(let c=24;c>=0;c-=4){u=base+pack2(d,0,c);if(u.length<=max)return u}return ""}
+function link(base,d){return link2(base,d)}
+window.MWQ={pdf,link,pack,unpack,pack2,unpack2,CAT,total,shortItem,productOf,pUSD,fmtD};
 })();
