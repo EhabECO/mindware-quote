@@ -1,7 +1,7 @@
 # Mindware proposal download page
 
 Static page the customer opens from the **proposal link** in the contact card that the stand QR code saves.
-The whole quotation travels in the link's `#q=` fragment (deflate + base64url), which browsers never send to the server,
+The whole quotation travels in the link's `#` fragment (deflate + base64url), which browsers never send to the server,
 so the page stores nothing. The PDF is built on the customer's phone with the same `quote_pdf.js` the stand app uses.
 
 ## Publish (GitHub Pages)
