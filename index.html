@@ -47,7 +47,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="quote_pdf.js?v=4"></script>
+<script src="quote_pdf.js?v=5"></script>
 <script>
 (function(){
 const FALLBACK={name:"Ehab Adel",title:"Director, Cybersecurity & AI Factory",org:"Mindware",phone:"+971554700910",email:"e.adel@mindware.net"};
@@ -72,7 +72,7 @@ if(!d||!d.lines||!d.lines.length){
   wireVcf(FALLBACK);return}
 const c=Object.assign({},FALLBACK,Object.fromEntries(Object.entries(d.cfg||{}).filter(([k,v])=>v)));d.cfg=c;
 const dt=d.date?new Date(d.date+"T12:00:00"):new Date(),until=new Date(dt.getTime()+10*864e5),total=MWQ.total(d);
-const rows=d.lines.map(l=>{const t=Math.round(Math.round(l.price*100)/100*l.qty*100)/100;return `<tr><td>${esc(MWQ.shortItem(l.item))}${l.kind==="annual"?' <span class="note">/yr</span>':""}</td><td class="n">${esc(Number(l.qty).toLocaleString("en-US"))}</td><td class="n">${esc(MWQ.pUSD(t).replace("USD ","$"))}</td></tr>`}).join("");
+const rows=d.lines.map(l=>{const t=Math.round(Math.round(l.price*100)/100*l.qty*100)/100;return `<tr><td>${esc(MWQ.shortItem(l.item))}</td><td class="n">${esc(Number(l.qty).toLocaleString("en-US"))}</td><td class="n">${esc(MWQ.pUSD(t).replace("USD ","$"))}</td></tr>`}).join("");
 app.innerHTML=`<h1>Your budgetary proposal</h1>
 <p class="sub">${d.company||d.name?`Prepared for ${d.name?`<b>${esc(d.name)}</b>`:""}${d.name&&d.company?", ":""}${d.company?(d.name?esc(d.company):`<b>${esc(d.company)}</b>`):""}<br>`:""}Quote ${esc(d.ref)} · ${esc(MWQ.fmtD(dt))} · valid until ${esc(MWQ.fmtD(until))}</p>
 <div class="card"><button class="big" id="pdfB" type="button">Download PDF proposal</button><p class="msg" id="msg"></p></div>
@@ -80,7 +80,7 @@ app.innerHTML=`<h1>Your budgetary proposal</h1>
 <div class="tot"><span>Total, excluding VAT</span><b>${esc(MWQ.pUSD(total))}</b></div></div>
 <details style="margin-top:12px"><summary>${d.lines.length} line items</summary><table>${rows}</table></details></div>
 ${contactCard(c)}
-<p class="note">Budgetary figures from the advisor session at GITEX Global 2026, subject to a Mindware solution workshop. Annual items show the first-year price. This page stores nothing: your proposal is carried in this link only.</p>`;
+<p class="note">Budgetary figures from the advisor session at GITEX Global 2026, subject to a Mindware solution workshop. This page stores nothing: your proposal is carried in this link only.</p>`;
 wireVcf(c);
 const msg=document.getElementById("msg"),btn=document.getElementById("pdfB");
 btn.onclick=async()=>{btn.disabled=true;msg.textContent="Preparing your PDF…";

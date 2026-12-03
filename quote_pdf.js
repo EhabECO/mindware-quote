@@ -35,15 +35,15 @@ async function pdf(d,logoUrl){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)thr
   // items
   const lines=b.lines;let total=0;
   const rows=lines.map((l,i)=>{const unit=Math.round(l.price*100)/100,tot=Math.round(unit*l.qty*100)/100;total+=tot;
-    return [i+1,shortItem(l.item),l.item,Number(l.qty).toLocaleString("en-US"),pUSD(unit).slice(4),pUSD(tot).slice(4),productOf(l.item),l.kind==="annual"?"Annual":"One-time"]});
+    return [i+1,shortItem(l.item),l.item,Number(l.qty).toLocaleString("en-US"),pUSD(unit).slice(4),pUSD(tot).slice(4),productOf(l.item)]});
   doc.autoTable({startY:45+8+R.length*6.2+7,margin:{left:M,right:M,bottom:22},
-    head:[["#","Item","Description","Qty","Unit price (USD)","Total (USD)","Vendor","Invoicing"]],body:rows,
-    foot:[[{content:"Total excluding VAT",colSpan:5,styles:{halign:"right"}},{content:pUSD(total),colSpan:3,styles:{halign:"left"}}]],showFoot:"lastPage",
+    head:[["#","Item","Description","Qty","Unit price (USD)","Total (USD)","Vendor"]],body:rows,
+    foot:[[{content:"Total excluding VAT",colSpan:5,styles:{halign:"right"}},{content:pUSD(total),colSpan:2,styles:{halign:"left"}}]],showFoot:"lastPage",
     theme:"grid",styles:{font:"helvetica",fontSize:7.8,cellPadding:{top:2,bottom:2,left:1.8,right:1.8},textColor:MW.ink,lineColor:MW.line,lineWidth:.2,valign:"top",overflow:"linebreak"},
     headStyles:{fillColor:MW.navy,textColor:255,fontStyle:"bold",fontSize:7.8,valign:"middle"},
     footStyles:{fillColor:MW.band,textColor:MW.navy,fontStyle:"bold",fontSize:10,cellPadding:3},
     alternateRowStyles:{fillColor:[247,250,254]},
-    columnStyles:{0:{cellWidth:7,halign:"center"},1:{cellWidth:32,fontStyle:"bold",textColor:MW.navy},2:{cellWidth:"auto",textColor:[73,80,87]},3:{cellWidth:11,halign:"right"},4:{cellWidth:21,halign:"right"},5:{cellWidth:23,halign:"right",fontStyle:"bold"},6:{cellWidth:19},7:{cellWidth:17}}});
+    columnStyles:{0:{cellWidth:7,halign:"center"},1:{cellWidth:32,fontStyle:"bold",textColor:MW.navy},2:{cellWidth:"auto",textColor:[73,80,87]},3:{cellWidth:11,halign:"right"},4:{cellWidth:21,halign:"right"},5:{cellWidth:23,halign:"right",fontStyle:"bold"},6:{cellWidth:22}}});
   let y=doc.lastAutoTable.finalY+7;const need=h=>{if(y+h>297-24){doc.addPage();y=20}};
   // notes
   const sec=(t)=>{need(14);F("bold",9.5,MW.navy);doc.text(t,M,y);doc.setDrawColor(...MW.cyan);doc.setLineWidth(.4);doc.line(M,y+1.6,M+18,y+1.6);y+=6};
@@ -51,7 +51,7 @@ async function pdf(d,logoUrl){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)thr
   const bullet=t=>{F("normal",8.2,MW.ink);const ls=doc.splitTextToSize(t,W-2*M-6);need(ls.length*3.8+1);doc.setFillColor(...MW.cyan);doc.circle(M+1.2,y-1.1,.7,"F");doc.text(ls,M+4,y);y+=ls.length*3.7+1.3};
   sec("Special notes");
   [`Budgetary quotation from the GITEX Global 2026 advisor session (${b.gpus} GPUs, ${b.platform}). Final pricing follows a Mindware solution workshop.`,
-   "Annual items show the first-year price and are invoiced yearly.","LPP is required for each end user.","Supply only, unless services are listed above.","The full end-user details must be stated on the purchase order."].forEach(bullet);
+   "LPP is required for each end user.","Supply only, unless services are listed above.","The full end-user details must be stated on the purchase order."].forEach(bullet);
   y+=3;sec("End-user details");
   const eu=[["Company",v&&v.company||""],["Street address",""],["PO Box",""],["City",""],["Country","UAE"],["Contact person",v&&v.name||""],["Email",v&&v.email||""],["Telephone",v&&v.phone||""]];
   need(eu.length/2*6.5+4);const cw=(W-2*M)/2;
