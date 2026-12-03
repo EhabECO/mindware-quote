@@ -74,10 +74,10 @@ function b64u(u8){let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCod
 function unb64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function pack(d){const a=[1,...KEYS.map(k=>d[k]??""),d.lines.map(l=>[l.item,l.qty,Math.round(l.price*100)/100,l.kind==="annual"?1:0]),CK.map(k=>(d.cfg||{})[k]||"")];
   return b64u(fflate.deflateSync(fflate.strToU8(JSON.stringify(a)),{level:9}))}
-function clean(t){t=String(t||"");try{t=decodeURIComponent(t)}catch(e){}return t.replace(/^#/,"").replace(/^q=/i,"").replace(/[^A-Za-z0-9_-]/g,"")}
+function clean(t){t=String(t||"");try{t=decodeURIComponent(t)}catch(e){}return t.replace(/^[#?]/,"").replace(/^(q|p)=/i,"").replace(/[^A-Za-z0-9_-]/g,"")}
 function unpack(t){const a=JSON.parse(fflate.strFromU8(fflate.inflateSync(unb64u(clean(t)))));if(!Array.isArray(a)||a[0]!==1)throw new Error("unknown format");
   const d={};KEYS.forEach((k,i)=>d[k]=a[i+1]);d.gpus=+d.gpus||0;const L=a[KEYS.length+1]||[],c=a[KEYS.length+2]||[];
   d.lines=L.map(x=>({item:String(x[0]),qty:+x[1]||0,price:+x[2]||0,kind:x[3]?"annual":"once"}));d.cfg={};CK.forEach((k,i)=>d.cfg[k]=String(c[i]||""));return d}
-function link(base,d){return base.replace(/#.*$/,"")+"#"+pack(d)}
+function link(base,d){return base.replace(/[?#].*$/,"")+"?p="+pack(d)}
 window.MWQ={pdf,link,pack,unpack,total,shortItem,productOf,pUSD,fmtD};
 })();

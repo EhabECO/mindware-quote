@@ -47,7 +47,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="quote_pdf.js"></script>
+<script src="quote_pdf.js?v=3"></script>
 <script>
 (function(){
 const FALLBACK={name:"Ehab Adel",title:"Director, Cybersecurity & AI Factory",org:"Mindware",phone:"+971554700910",email:"e.adel@mindware.net"};
@@ -64,9 +64,11 @@ function contactCard(c){return `<div class="card who"><p class="k">Your Mindware
   <div style="margin-top:12px"><button class="big alt" id="vcfB" type="button">Save contact</button></div></div>`}
 function wireVcf(c){const b=document.getElementById("vcfB");if(b)b.onclick=()=>save(new Blob([vcf(c)],{type:"text/vcard"}),(c.name||"Mindware").replace(/\s+/g,"_")+".vcf")}
 let d=null;
-try{const h=location.hash.slice(1);if(h)d=MWQ.unpack(h)}catch(e){d=null}
+let why="";
+const qp=new URLSearchParams(location.search).get("p")||"",hs=location.hash.slice(1),raw=qp||hs;
+try{if(raw)d=MWQ.unpack(raw);else why="no proposal data in the link"}catch(e){d=null;why=(e&&e.message||"error").slice(0,60)}
 if(!d||!d.lines||!d.lines.length){
-  app.innerHTML=`<h1>Mindware proposal</h1><div class="card err"><p style="margin:0">This link doesn't contain a complete proposal. Please scan the QR code again, or contact us and we'll send it to you.</p></div>${contactCard(FALLBACK)}`;
+  app.innerHTML=`<h1>Mindware proposal</h1><div class="card err"><p style="margin:0">This link doesn't contain a complete proposal. Please scan the QR code again, or contact us and we'll send it to you.</p><p class="note" style="margin:8px 0 0">Ref: ${esc(why)} · ${raw.length} chars · ${esc(raw.slice(0,6))}…${esc(raw.slice(-6))} · ${location.href.length}</p></div>${contactCard(FALLBACK)}`;
   wireVcf(FALLBACK);return}
 const c=Object.assign({},FALLBACK,Object.fromEntries(Object.entries(d.cfg||{}).filter(([k,v])=>v)));
 const dt=d.date?new Date(d.date+"T12:00:00"):new Date(),until=new Date(dt.getTime()+10*864e5),total=MWQ.total(d);
