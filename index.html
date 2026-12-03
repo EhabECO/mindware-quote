@@ -84,7 +84,7 @@ ${contactCard(c)}
 wireVcf(c);
 const msg=document.getElementById("msg"),btn=document.getElementById("pdfB");
 btn.onclick=async()=>{btn.disabled=true;msg.textContent="Preparing your PDF…";
-  try{const blob=await MWQ.pdf(d,"mw_logo.jpg"),name=`Mindware_Proposal_${d.ref}${d.company?"_"+String(d.company).replace(/[^A-Za-z0-9]+/g,"_").slice(0,30):""}.pdf`;
+  try{const blob=await MWQ.pdf(d,"mw_logo.jpg"),name=`Mindware_Proposal_${d.ref}${d.company?"_"+String(d.company).replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,48):""}.pdf`;
     const file=typeof File==="function"?new File([blob],name,{type:"application/pdf"}):null;
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
       try{await navigator.share({files:[file],title:"Mindware proposal "+d.ref});msg.textContent="Done.";btn.disabled=false;return}catch(e){if(e&&e.name==="AbortError"){msg.textContent="";btn.disabled=false;return}}}
